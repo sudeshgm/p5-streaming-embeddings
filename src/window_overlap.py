@@ -1,9 +1,11 @@
-"""Experiment -1 (+ Exp 0 controls): neighbour overlap@10 across window lengths for fixed-window mean-pooled embeddings.
-Usage: python src/exp_minus1.py [DATA_DIR] [OUT_DIR]"""
+"""Neighbour overlap@10 across window lengths for fixed-window mean-pooled embeddings.
+
+Usage: python src/window_overlap.py [DATA_DIR] [OUT_DIR]
+"""
 import sys, json, time, numpy as np, pandas as pd, faiss
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 D = sys.argv[1] if len(sys.argv) > 1 else './p5data'
-O = sys.argv[2] if len(sys.argv) > 2 else 'results/e_minus_1'
+O = sys.argv[2] if len(sys.argv) > 2 else 'results/window_overlap'
 LENS = [4, 8, 16, 32, 64]; K = 10; N_EVENTS = 200; MAX_PER_LOG = 2; SEED = 0; CHUNK = 8  # 8 steps = 4 s @ 2 Hz
 t0 = time.time(); rng = np.random.default_rng(SEED)
 F = np.load(f'{D}/features/siglip_b16.npy'); idx = pd.read_csv(f'{D}/features/index.csv')

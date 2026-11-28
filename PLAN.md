@@ -1,8 +1,8 @@
-# WORKING RESEARCH NOTE — P5
+# Working research note: P5
 
 ## Streaming, variable-length scenario embeddings
 
-**Blocked on P1.** May be absorbed into P1 as an ablation — decide at Experiment −1.
+**Blocked on P1.** May be absorbed into P1 as an ablation. Decide at Experiment −1.
 
 ---
 
@@ -20,13 +20,11 @@
 | Component | Source | Why it fits |
 |---|---|---|
 | **Attention Sliced-Wasserstein pooling** | OmniRet (Huynh et al., CVPR 2026) | Preserves a distribution of token features instead of a mean. Introduced for static multi-modal token sets; a variable-length temporal token set is the more natural application, and nobody has tried it. |
-| **Contextualised window encoding** | *Seeing without Pixels* (Xue et al., CVPR 2026) | Extend the window by a randomly split margin, encode the whole thing, pool only the original span. Invented to fight the low information density of short trajectories — exactly the problem here. |
+| **Contextualised window encoding** | *Seeing without Pixels* (Xue et al., CVPR 2026) | Extend the window by a randomly split margin, encode the whole thing, pool only the original span. Invented to fight the low information density of short trajectories, which is exactly the problem here. |
 | **Causal temporal reduction** | StreamingTOM (Chen et al., CVPR 2026) | Per-frame token budget under strict causality; the only streaming-compatible compression in the proceedings. |
 | **Matryoshka nesting** | Franca (Venkataramanan et al., CVPR 2026) | Lets the streaming index use short prefixes for the fast path. |
 
-The paper's honest framing: none of these is new, and the contribution is the demonstration that
-a variable-length retrievable embedding is constructible and that fixed-window embeddings are
-measurably broken without it.
+The paper's honest framing: none of these is new. The contribution is to show that a variable-length retrievable embedding can be built, and that fixed-window embeddings are measurably broken without it.
 
 ## 3. Hypotheses
 
@@ -40,33 +38,28 @@ measurably broken without it.
 
 ## 4. Experiments, kill-first
 
-### 4.1 Experiment −1 — three days
+### 4.1 Experiment −1 (three days)
 Neighbour-overlap@10 across window lengths using the P1 encoder.
-**Stop rule:** overlap already high → no instability, no paper. Fold the result into P1 as a
-one-paragraph robustness note.
+**Stop rule:** if overlap is already high, there is no instability and no paper. Fold the result into P1 as a one-paragraph robustness note.
 
-### 4.2 Experiment 0 — controls, one week
+### 4.2 Experiment 0: controls, one week
 1. **Trivial length normalisation.** Does simply L2-normalising and/or subtracting the corpus mean
-   fix the instability? If yes, publish the one-liner and stop. This is the same trivial-baseline
-   trap flagged in `../../vjepa_temporal/` and in `../lhf1_vjepa_spectral_audit/`; it is the most
-   common way projects of this shape die.
+   fix the instability? If yes, publish the one-liner and stop. This is the same trivial-baseline trap flagged in the LHF1 spectral audit. It is the most common way projects of this shape die.
 2. **Fixed-stride chunking baseline.** Chop every log into fixed 4 s chunks, embed each
    independently, retrieve by max-over-chunks. This is what a competent engineer would do without
-   reading any papers, and it may be sufficient. If it is, say so — that is a useful finding, and
+   reading any papers, and it may be sufficient. If it is, say so. That is a useful finding, and
    it should be the baseline in every table.
 3. **Query-length matching.** Much apparent instability is just query/target length mismatch.
    Control for it before claiming a representational problem.
 
 Control 2 is the real competitor. Do not write a streaming encoder before beating it.
 
-### 4.3 Experiment 1 — pooling comparison (C2)
+### 4.3 Experiment 1: pooling comparison (C2)
 Mean, attentive, max, and Sliced-Wasserstein pooling; length stability and native-length accuracy.
 Report both, because a pooling that is stable and worse is not progress.
 
-### 4.4 Experiment 2 — online triggering (C3)
-Rolling encoder over full logs; per-timestep evidence score. Evaluate as online scenario detection
-on RefAV, which annotates precise start and end timestamps — this is why the evaluation is possible
-at all, and it is worth stating.
+### 4.4 Experiment 2: online triggering (C3)
+Rolling encoder over full logs; per-timestep evidence score. Evaluate as online scenario detection on RefAV, which annotates precise start and end timestamps. That is why the evaluation is possible at all.
 
 Metrics: HOTA-Temporal for the offline equivalent, plus **detection latency** (timesteps after
 scenario onset before firing) and throughput (clips/s). A trigger that is accurate but fires at
@@ -104,8 +97,8 @@ the end of the scenario is useless.
 | 0 (3 days) | Exp −1 neighbour-overlap across window lengths. | Stable → fold into P1, stop. |
 | 1 | Exp 0 controls: normalisation, fixed-stride chunking, query-length matching. | Trivial fix wins → one-liner, stop. |
 | 2–3 | Exp 1 pooling comparison. | SW pooling costs accuracy → report and re-scope. |
-| 4–5 | Exp 2 online triggering on RefAV; latency/accuracy frontier. | — |
-| 6 | Writing. | — |
+| 4–5 | Exp 2 online triggering on RefAV; latency/accuracy frontier. | |
+| 6 | Writing. | |
 
 ## 8. Title directions
 
@@ -114,5 +107,4 @@ the end of the scenario is useless.
 
 ## 9. Non-goals
 
-A new video-LLM. Real-time on-vehicle deployment claims. Beating StreamingTOM on VideoMME — the
-comparison is about embeddings, not about video QA.
+A new video-LLM. Real-time on-vehicle deployment claims. Beating StreamingTOM on VideoMME. The comparison is about embeddings, not about video QA.
