@@ -1,7 +1,10 @@
-"""Exp 0 (tightened controls). Reuses cached SigLIP-B/16 2 Hz features. Usage: python src/exp0.py [DATA] [OUT]"""
+"""Length-stability controls on cached SigLIP-B/16 2 Hz features.
+
+Usage: python src/length_controls.py [DATA] [OUT]
+"""
 import sys, os, json, time, numpy as np, pandas as pd, faiss
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-D = sys.argv[1] if len(sys.argv) > 1 else './p5data'; O = sys.argv[2] if len(sys.argv) > 2 else 'results/e0'
+D = sys.argv[1] if len(sys.argv) > 1 else './p5data'; O = sys.argv[2] if len(sys.argv) > 2 else 'results/length_controls'
 LENS = [4, 8, 16, 32]; K = 10; CH = 8; t0 = time.time(); rng = np.random.default_rng(0)
 F = np.load(f'{D}/features/siglip_b16.npy'); idx = pd.read_csv(f'{D}/features/index.csv')
 logs = {l: g.index.values for l, g in idx.groupby('log_id', sort=True)}; LOGS = sorted(logs)
@@ -110,5 +113,5 @@ for a, (t, m) in zip(ax, P):
     m = np.array(m); a.imshow(m, vmin=0, vmax=1); a.set_title(t, fontsize=9); a.set_xticks(range(4), LENS); a.set_yticks(range(4), LENS)
     for i in range(4):
         for j in range(4): a.text(j, i, f'{m[i,j]:.2f}', ha='center', va='center', color='w', fontsize=8)
-fig.suptitle(f"Exp 0: overlap(4,32) on unclipped (n={len(evb)}) = {res['headline_overlap_4_32_b']:.3f}"); plt.savefig(f'{O}/exp0.png', dpi=120, bbox_inches='tight')
+fig.suptitle(f"Length controls: overlap(4,32) on unclipped (n={len(evb)}) = {res['headline_overlap_4_32_b']:.3f}"); plt.savefig(f'{O}/overlap.png', dpi=120, bbox_inches='tight')
 print(json.dumps({k: res[k] for k in ['counts', 'headline_overlap_4_32_b', 'flags', 'runtime_s']}, indent=1))
